@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>POLVERE</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="login-screen" class="startup-screen">
+
+    <div class="login-panel">
+
+      <div class="login-heading">
+  <div class="user-avatar">
+    <span></span>
+  </div>
+
+  <div>
+    <h1>POLVERE</h1>
+    <p>Please enter your password to unlock this session.</p>
+  </div>
+</div>
+
+      <form id="login-form">
+
+        <div class="login-field">
+          <label for="username">Username:</label>
+          <input
+            id="username"
+            type="text"
+            value="guest"
+            autocomplete="off"
+            required
+          >
+        </div>
+
+        <div class="login-field">
+          <label for="password">Password:</label>
+          <input
+            id="password"
+            type="password"
+            autocomplete="off"
+            placeholder="Password"
+            required
+          >
+        </div>
+
+        <p id="login-error" class="login-error" role="status"></p>
+
+        <div class="login-actions">
+          <button type="submit" class="system-button primary">
+            Log In
+          </button>
+
+          <button
+            type="button"
+            id="forgot-password"
+            class="text-button"
+          >
+            Forgot password?
+          </button>
+        </div>
+
+      </form>
+
+      
+    </div>
+
+  
+    <div
+      id="recovery-overlay"
+      class="recovery-overlay is-hidden"
+      aria-hidden="true"
+    >
+
+      <div class="recovery-dialog">
+
+        <div class="dialog-titlebar">
+          <span>Password Recovery</span>
+        </div>
+
+        <div class="recovery-content">
+          <p>
+            No password recovery information is available
+            for this account.
+          </p>
+
+          <p>
+            You may continue without entering a password.
+          </p>
+        </div>
+
+        <div class="dialog-actions">
+
+          <button
+            type="button"
+            id="back-to-login"
+            class="system-button"
+          >
+            Back
+          </button>
+
+          <button
+            type="button"
+            id="bypass-login"
+            class="system-button primary"
+          >
+            Continue anyway
+          </button>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+
+  
+<div id="welcome-screen" class="startup-screen is-hidden">
+
+  <div class="system-dialog">
+
+    <div class="dialog-titlebar">
+      <span>Message</span>
+    </div>
+
+    <div class="message-content">
+
+      <div class="message-icon">i</div>
+
+      <p>
+        I have been waiting years for you to log back in.
+      </p>
+
+    </div>
+
+    <div class="dialog-actions">
+
+      <button
+        type="button"
+        id="continue-to-desktop"
+        class="system-button primary"
+      >
+        OK
+      </button>
+
+    </div>
+
+  </div>
+
+</div>
+
+
+
+  <div id="top-panel">
+    <div class="panel-btn" id="menu-apps">
+      <span class="ico" data-icon="foot"></span>
+      <span>Applications</span>
+    </div>
+    <div class="panel-btn" id="menu-computer">
+      <span>Computer</span>
+    </div>
+    <div id="panel-right">
+      <span class="ico" data-icon="speaker"></span>
+      <span id="clock"></span>
+    </div>
+  </div>
+
+  <div id="desktop">
+    <div class="icon" data-open="computer">
+      <span class="ico" data-icon="computer"></span>
+      <span class="icon-label">My PC</span>
+    </div>
+    <div class="icon" data-open="archive">
+      <span class="ico" data-icon="folder"></span>
+      <span class="icon-label">User</span>
+    </div>
+  </div>
+
+  <div id="bottom-panel">
+    <div id="show-desktop" title="Show Desktop">
+      <span class="ico" data-icon="showdesktop"></span>
+    </div>
+    <div id="tasks"></div>
+    <div id="workspaces">
+      <div class="ws active"></div><div class="ws"></div><div class="ws"></div><div class="ws"></div>
+    </div>
+    <div id="trash-btn" title="Wastebasket">
+      <span class="ico" data-icon="trash"></span>
+    </div>
+  </div>
+  <script src="js/icons.js"></script>
+  <script src="js/windows.js"></script>
+  <script src="js/files.js"></script>
+  <script src="js/story.js"></script>
+  <script src="js/menus.js"></script>
+  <script src="js/explorer.js"></script>
+  <script src="js/viewers.js"></script>
+  <script src="js/desktop.js"></script>
+  <script src="js/login.js"></script>
+</body>
+</html>
