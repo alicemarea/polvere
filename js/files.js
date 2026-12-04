@@ -51,20 +51,15 @@ const FS = {
         }
       }
     },
-    "Documents": {
-      type: "folder",
-      children: {
-        "untitled.txt": {
-          type: "text",
-          text: "the september wind blows and the earth rises, dust in my hair.\na summer that takes everything away and leaves us with nothing, without any certainty.\ni keep starting this and not finishing it."
-        },
-        "letter_draft.txt": {
-          type: "text",
-          locked: "corrupted",
-          partial: "PLACEHOLDER: the few lines of this file that open in stage 2.\n\n[...]"
-        }
-      }
-    },
+"Documents": {
+  type: "folder",
+  children: {
+    "untitled.txt": {
+      type: "text",
+      text: "the september wind blows and the earth rises, dust in my hair.\na summer that takes everything away and leaves us with nothing, without any certainty.\ni keep starting this and not finishing it."
+    }
+  }
+},
     "????": {
       type: "folder",
       children: {}

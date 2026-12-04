@@ -33,7 +33,12 @@
   usernameInput.value = DEFAULT_USERNAME;
 
   passwordInput.focus();
+passwordInput.title = "dust";
+passwordInput.setCustomValidity("Hint: dust");
 
+passwordInput.addEventListener("input", () => {
+  passwordInput.setCustomValidity("");
+});
 
 
   function showWelcomeMessage() {
@@ -147,15 +152,15 @@
 
 
 
-  continueButton.addEventListener("click", () => {
+continueButton.addEventListener("click", () => {
+  welcomeScreen.classList.add("is-hidden");
+  welcomeScreen.setAttribute("aria-hidden", "true");
 
-    welcomeScreen.classList.add("is-hidden");
+  document.body.classList.add("desktop-active");
 
-    welcomeScreen.setAttribute("aria-hidden", "true");
-
-    document.body.classList.add("desktop-active");
-
-  });
-
+  document.dispatchEvent(
+    new Event("polvere:desktop-ready")
+  );
+});
 
 })();

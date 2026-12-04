@@ -184,3 +184,50 @@ function openChatViewer(name, node) {
     }, 2500);
   });
 }
+function openDocument(name, node) {
+  const existing = Array.from(
+    document.querySelectorAll(".window.doc")
+  ).find(win => win.dataset.documentName === name);
+
+  if (existing) {
+    existing.style.display = "flex";
+    existing.dispatchEvent(
+      new MouseEvent("mousedown", { bubbles: true })
+    );
+    return existing;
+  }
+
+  const content = `
+    <div class="menubar">
+      <span><u>F</u>ile</span>
+      <span><u>E</u>dit</span>
+      <span><u>V</u>iew</span>
+      <span><u>H</u>elp</span>
+    </div>
+
+    <div class="doc-canvas">
+      <div class="doc-page">
+        <pre class="doc-text"></pre>
+      </div>
+    </div>
+
+    <div class="statusbar doc-statusbar">
+      <span>Plain text</span>
+      <span>Recovered fragment</span>
+    </div>
+  `;
+
+  const win = createWindow({
+    title: name,
+    width: 620,
+    height: 500,
+    extraClass: "doc",
+    icon: "page",
+    content: content
+  });
+
+  win.dataset.documentName = name;
+  win.querySelector(".doc-text").textContent = node.text || "";
+
+  return win;
+}

@@ -4,7 +4,7 @@ const openFolders = {};
 
 const FOLDER_MENUBAR = `
   <div class="menubar">
-    <span><u>F</u>ile</span><span><u>E</u>dit</span><span><u>V</u>iew</span><span><u>P</u>laces</span><span><u>H</u>elp</span>
+    <span><u>F</u>ile</span><span><u>E</u>dit</span><span><u>V</u>iew</span><span><u>H</u>elp</span>
   </div>
 `;
 
@@ -84,6 +84,7 @@ function refreshFolder(path) {
 function openFolder(path) {
   const key = path.join("/");
   const existing = openFolders[key];
+
   if (existing && document.body.contains(existing)) {
     existing.style.display = "flex";
     existing.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
@@ -106,7 +107,10 @@ function openFolder(path) {
       </div>
     `
   });
+
   openFolders[key] = win;
+
+  
 
   const area = win.querySelector(".file-area");
 
@@ -116,12 +120,23 @@ function openFolder(path) {
 
   function render() {
     const node = getNode(path);
-    const names = Object.keys(node.children);
+    if (!node) return;
+
+    const names = Object.keys(node.children).filter(childName => {
+      const child = node.children[childName];
+
+      return !child.hiddenUntilIntro ||
+        (typeof Story !== "undefined" && Story.stage() >= 2);
+    });
+
     area.innerHTML = "";
 
     names.forEach(childName => {
       const child = node.children[childName];
       const entry = createEntry(childName, child);
+      if (path.length === 0 && childName === "Documents") {
+  entry.classList.add("last-accessed");
+}
 
       entry.addEventListener("click", (e) => {
         e.stopPropagation();
@@ -140,33 +155,46 @@ function openFolder(path) {
       area.appendChild(entry);
     });
 
-    win.querySelector(".status-text").textContent =
-      names.length + (names.length === 1 ? " item" : " items") + ", Free space: " + FREE_SPACE;
+  const statusText = win.querySelector(".status-text");
+
+if (path.length === 0) {
+  statusText.textContent = "Last accessed: Documents/untitled.txt";
+} else {
+  statusText.textContent =
+    names.length + (names.length === 1 ? " item" : " items") +
+    ", Free space: " + FREE_SPACE;
+}  
   }
 
   area.addEventListener("click", deselect);
   win.querySelector(".parent-name").textContent = name;
 
   const parentBtn = win.querySelector(".parent-btn");
+
   parentBtn.addEventListener("click", () => {
     if (parentBtn.classList.contains("open")) {
       closeMenus();
       return;
     }
+
     const items = [];
+
     for (let i = path.length; i >= 0; i--) {
       const p = path.slice(0, i);
+
       items.push({
         label: i === 0 ? ROOT_NAME : p[p.length - 1],
         icon: "folder",
         action: () => openFolder(p)
       });
     }
+
     openMenu(parentBtn, items, { up: true });
   });
 
   win.refresh = render;
   render();
+
   return win;
 }
 

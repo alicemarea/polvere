@@ -1,4 +1,4 @@
-const STORY_KEY = "polvere-story";
+const STORY_KEY = "polvere-story-v2";
 const MIN_POPUP_GAP = 8000;
 
 const LOCK_MESSAGES = {
@@ -8,7 +8,13 @@ const LOCK_MESSAGES = {
 };
 
 function defaultStory() {
-  return { interactions: 0, popups: 0, restored: false };
+  return {
+    interactions: 0,
+    popups: 0,
+    restored: false,
+    locateUsed: false,
+    introComplete: false
+  };
 }
 
 function loadStory() {
@@ -29,7 +35,7 @@ function saveStory() {
 
 function currentStage() {
   if (story.restored) return 3;
-  return story.interactions >= 5 ? 2 : 1;
+  return story.introComplete ? 2 : 1;
 }
 
 function folderAt(path) {
@@ -104,13 +110,7 @@ function closeFileWindows() {
   });
 }
 
-const POPUPS = [
-  { at: 5, title: "Information", icon: "info", text: "Session restored. The last session ended unexpectedly.", buttons: [{ label: "OK" }] },
-  { at: 7, title: "Information", icon: "info", text: "i have been waiting years for you to log back in.", buttons: [{ label: "OK" }] },
-  { at: 9, title: "Warning", icon: "warning", text: "Low memory. Close some files?", buttons: [{ label: "Close files", action: closeFileWindows }, { label: "Ignore" }] },
-  { at: 11, onLocked: true, title: "Error", icon: "error", text: "This file is already open.", buttons: [{ label: "OK" }] },
-  { at: 13, title: "Question", icon: "question", text: "Are you still there?", buttons: [{ label: "Yes", keepOpen: true }] }
-];
+const POPUPS = [];
 
 let popupTimer = null;
 let lastPopupAt = 0;
@@ -186,6 +186,29 @@ function noteAppOpen() {
   story.interactions++;
   saveStory();
   tryTimedPopup();
+}
+function locateFile() {
+  const documentsPath = ["Documents"];
+  const documents = getNode(documentsPath);
+
+  if (!documents || !documents.children["letter_draft.txt"]) {
+    openFolder(documentsPath);
+    return;
+  }
+
+  const draft = documents.children["letter_draft.txt"];
+
+  story.locateUsed = true;
+  story.introComplete = true;
+  saveStory();
+
+  openFolder(documentsPath);
+
+  if (typeof refreshFolder === "function") {
+    refreshFolder(documentsPath);
+  }
+
+  openDocument("letter_draft.txt", draft);
 }
 
 function startReveal(instant) {
@@ -298,6 +321,7 @@ function openTrash() {
 const Story = {
   open: openFileGate,
   noteOpen: noteAppOpen,
+  locateFile: locateFile,
   stage: currentStage,
   reset() {
     try { sessionStorage.removeItem(STORY_KEY); } catch (e) {}
@@ -309,7 +333,6 @@ const Story = {
     tryTimedPopup();
   }
 };
-
 if (story.restored) {
   applyRestored();
   startReveal(true);

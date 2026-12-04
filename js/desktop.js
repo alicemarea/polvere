@@ -3,33 +3,40 @@ paintIcons(document);
 document.getElementById("clock").textContent = "Sat 24 Sep, 23:47";
 
 const positions = {
-  computer: { left: 14, top: 12 },
-  archive:  { left: 14, top: 112 }
+  archive:  { left: 14, top: 12 }
 };
 
 const apps = {
   computer: { title: "Computer", icon: "computer", content: "<p>Nothing here yet.</p>" }
 };
 
-document.querySelectorAll(".icon").forEach(icon => {
+document.querySelectorAll("#desktop .icon").forEach(icon => {
   const key = icon.dataset.open;
+  const position = positions[key];
 
-  Object.entries(positions[key]).forEach(([side, value]) => {
-    icon.style[side] = value + "px";
-  });
+  if (position) {
+    Object.entries(position).forEach(([side, value]) => {
+      icon.style[side] = value + "px";
+    });
+  }
 
   icon.addEventListener("click", (e) => {
     e.stopPropagation();
-    document.querySelectorAll(".icon").forEach(i => i.classList.remove("selected"));
+    document.querySelectorAll("#desktop .icon").forEach(i => {
+      i.classList.remove("selected");
+    });
     icon.classList.add("selected");
   });
 
   icon.addEventListener("dblclick", () => {
-    if (typeof Story !== "undefined") Story.noteOpen();
     if (key === "archive") {
       openExplorer();
-    } else {
+    } else if (apps[key]) {
       createWindow(apps[key]);
+    }
+
+    if (typeof Story !== "undefined") {
+      Story.noteOpen();
     }
   });
 });
@@ -76,9 +83,57 @@ document.getElementById("show-desktop").addEventListener("click", () => {
 
 document.getElementById("trash-btn").addEventListener("click", () => {
   if (typeof Story !== "undefined") Story.noteOpen();
+
   if (typeof openTrash === "function") {
     openTrash();
   } else {
-    createWindow({ title: "Wastebasket", icon: "trash", content: "<p>The wastebasket is full.</p>" });
+    createWindow({
+      title: "Wastebasket",
+      icon: "trash",
+      content: "<p>The wastebasket is full.</p>"
+    });
   }
 });
+
+// POLVERE — resumed session notification
+
+document.addEventListener(
+  "polvere:desktop-ready",
+  showSessionNotification,
+  { once: true }
+);
+
+function showSessionNotification() {
+  const desktop = document.getElementById("desktop");
+
+  if (!desktop) return;
+
+  const notification = document.createElement("div");
+  notification.className = "session-notification";
+  notification.setAttribute("role", "status");
+  notification.setAttribute("aria-live", "polite");
+
+  const heading = document.createElement("div");
+  heading.className = "session-notification-title";
+  heading.textContent = "SESSION RESUMED.";
+
+  const message = document.createElement("div");
+  message.className = "session-notification-message";
+  message.textContent =
+    "Previous session was not terminated correctly.\n\nSome records may be incomplete.";
+
+  notification.append(heading, message);
+  desktop.appendChild(notification);
+
+  requestAnimationFrame(() => {
+    notification.classList.add("is-visible");
+  });
+
+  setTimeout(() => {
+    notification.classList.remove("is-visible");
+
+    setTimeout(() => {
+      notification.remove();
+    }, 500);
+  }, 9000);
+}

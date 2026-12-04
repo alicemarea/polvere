@@ -1516,3 +1516,98 @@ body.desktop-active #bottom-panel {
   .lfield label { width: 64px; }
   .login-hint, .login-msg, .login-buttons { margin-left: 74px; }
 }
+
+.window.doc .window-content {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+  background: #d5d2ca;
+}
+
+.doc-canvas {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 24px;
+  background: #d5d2ca;
+}
+
+.doc-page {
+  width: min(100%, 540px);
+  min-height: 100%;
+  margin: 0 auto;
+  padding: 58px 62px;
+  background: #fffefa;
+  border: 1px solid #e2ded5;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.doc-text {
+  margin: 0;
+  color: #39342f;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 15px;
+  line-height: 1.9;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+.doc-statusbar {
+  display: flex;
+  justify-content: space-between;
+  flex: none;
+  height: 24px;
+  padding: 4px 9px;
+  font-size: 11px;
+}
+
+.session-notification {
+  position: absolute;
+  right: 18px;
+  bottom: 18px;
+  z-index: 9999;
+
+  width: 290px;
+  max-width: calc(100% - 36px);
+  padding: 13px 15px;
+
+  background: #e9e2d4;
+  color: #393126;
+  border: 1px solid #826b4c;
+  border-top: 3px solid #a66c36;
+
+  box-shadow: 2px 3px 8px rgba(0, 0, 0, 0.25);
+
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.4s ease, transform 0.4s ease;
+
+  pointer-events: none;
+}
+
+.session-notification.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.session-notification-title {
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 0.5px;
+}
+
+.session-notification-message {
+  margin-top: 8px;
+  font-size: 12px;
+  line-height: 1.6;
+  white-space: pre-line;
+}
+
+.explorer .entry.last-accessed {
+  background-color: rgba(190, 145, 88, 0.16);
+  outline: 1px solid rgba(150, 104, 57, 0.4);
+  outline-offset: -1px;
+  border-radius: 2px;
+}
