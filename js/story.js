@@ -1,26 +1,14 @@
 const STORY_KEY = "polvere-story-v2";
-const MIN_POPUP_GAP = 8000;
-
-const LOCK_MESSAGES = {
-  denied: () => "Access denied. You do not have permission to open this file.",
-  corrupted: (name) => `The file '${name}' is corrupted and cannot be read.`,
-  missing: () => "Could not open location. The file may have been moved or deleted."
-};
+const ROOT_ORDER = ["Documents", "Photographs", "Videos", "Messages", "????", "backup.zip"];
 
 function defaultStory() {
-  return {
-    interactions: 0,
-    popups: 0,
-    restored: false,
-    locateUsed: false,
-    introComplete: false
-  };
+  return { revealed: ["Documents"] };
 }
 
 function loadStory() {
   try {
     const saved = JSON.parse(sessionStorage.getItem(STORY_KEY));
-    if (saved) return Object.assign(defaultStory(), saved);
+    if (saved && Array.isArray(saved.revealed)) return saved;
   } catch (e) {}
   return defaultStory();
 }
@@ -33,307 +21,102 @@ function saveStory() {
   } catch (e) {}
 }
 
-function currentStage() {
-  if (story.restored) return 3;
-  return story.introComplete ? 2 : 1;
+let freshName = null;
+
+function isRevealed(name) {
+  return story.revealed.includes(name);
 }
 
-function folderAt(path) {
-  return path.reduce((node, key) => node.children[key], FS);
-}
-
-function applyRestored() {
-  TRASH.forEach(item => {
-    if (item.restoreTo) folderAt(item.restoreTo).children[item.name] = item.node;
-  });
-}
-
-function closeDialog() {
-  const old = document.querySelector(".dialog-layer");
-  if (old) old.remove();
-}
-
-function showDialog({ title = "Warning", text, icon = "warning", buttons = [{ label: "OK" }], onClose }) {
-  closeDialog();
-
-  const layer = document.createElement("div");
-  layer.className = "dialog-layer";
-
-  const box = document.createElement("div");
-  box.className = "gdialog";
-  box.innerHTML = `
-    <div class="titlebar">
-      <span class="title-text"></span>
-      <span class="win-buttons">
-        <button class="close-btn" data-icon="close" title="Close"></button>
-      </span>
-    </div>
-    <div class="window-content dialog-body">
-      <div class="dialog-main">
-        <span class="ico dialog-icon" data-icon="dialog-${icon}"></span>
-        <p class="dialog-text"></p>
-      </div>
-      <div class="dialog-buttons"></div>
-    </div>
-  `;
-
-  box.querySelector(".title-text").textContent = title;
-  box.querySelector(".dialog-text").textContent = text;
-
-  function dismiss() {
-    layer.remove();
-    if (onClose) onClose();
-  }
-
-  box.querySelector(".close-btn").addEventListener("click", dismiss);
-
-  const actions = box.querySelector(".dialog-buttons");
-  buttons.forEach(b => {
-    const btn = document.createElement("button");
-    btn.className = "gbutton";
-    btn.textContent = b.label;
-    btn.addEventListener("click", () => {
-      if (b.action) b.action();
-      if (!b.keepOpen) dismiss();
-    });
-    actions.appendChild(btn);
-  });
-
-  layer.appendChild(box);
-  document.getElementById("desktop").appendChild(layer);
-  paintIcons(box);
-}
-
-function closeFileWindows() {
-  document.querySelectorAll(".window.viewer, .window.chat, .window.video, .window.doc").forEach(w => {
-    w.querySelector(".close-btn").click();
-  });
-}
-
-const POPUPS = [];
-
-let popupTimer = null;
-let lastPopupAt = 0;
-
-function showPopup(popup) {
-  story.popups++;
+function revealEntry(name) {
+  if (isRevealed(name)) return;
+  story.revealed.push(name);
+  freshName = name;
   saveStory();
-  lastPopupAt = Date.now();
-  showDialog({
-    title: popup.title,
-    icon: popup.icon,
-    text: popup.text,
-    buttons: popup.buttons,
-    onClose: tryTimedPopup
-  });
+  if (typeof refreshFolder === "function") refreshFolder([]);
 }
 
-function tryTimedPopup() {
-  if (popupTimer || currentStage() !== 2) return;
-  const next = POPUPS[story.popups];
-  if (!next) return;
-
-  const ready = next.onLocked
-    ? story.interactions >= next.at + 3
-    : story.interactions >= next.at;
-  if (!ready) return;
-
-  const wait = Math.max(1500, MIN_POPUP_GAP - (Date.now() - lastPopupAt));
-  popupTimer = setTimeout(() => {
-    popupTimer = null;
-    if (currentStage() !== 2) return;
-    if (document.querySelector(".dialog-layer")) {
-      setTimeout(tryTimedPopup, 3000);
-      return;
-    }
-    showPopup(next);
-  }, wait);
-}
-
-function lockedPopup() {
-  if (currentStage() !== 2) return false;
-  const next = POPUPS[story.popups];
-  if (!next || !next.onLocked || story.interactions < next.at) return false;
-  showPopup(next);
+function takeFresh(name) {
+  if (freshName !== name) return false;
+  freshName = null;
   return true;
 }
 
-function openFileGate(name, node) {
-  const stage = currentStage();
-  story.interactions++;
-  saveStory();
-
-  let target = node;
-
-  if (node.locked) {
-    if (lockedPopup()) return null;
-
-    if (stage >= 2 && node.partial !== undefined) {
-      target = Object.assign({}, node, { text: node.partial });
-    } else {
-      const message = (LOCK_MESSAGES[node.locked] || LOCK_MESSAGES.denied)(name);
-      showDialog({ title: "Error", icon: "error", text: message });
-      tryTimedPopup();
-      return null;
-    }
-  }
-
-  tryTimedPopup();
-  return target;
+function sortRoot(names) {
+  const rank = n => {
+    const i = ROOT_ORDER.indexOf(n);
+    return i === -1 ? ROOT_ORDER.length : i;
+  };
+  return names.slice().sort((a, b) => rank(a) - rank(b));
 }
 
-function noteAppOpen() {
-  story.interactions++;
-  saveStory();
-  tryTimedPopup();
-}
-function locateFile() {
-  const documentsPath = ["Documents"];
-  const documents = getNode(documentsPath);
-
-  if (!documents || !documents.children["letter_draft.txt"]) {
-    openFolder(documentsPath);
-    return;
-  }
-
-  const draft = documents.children["letter_draft.txt"];
-
-  story.locateUsed = true;
-  story.introComplete = true;
-  saveStory();
-
-  openFolder(documentsPath);
-
-  if (typeof refreshFolder === "function") {
-    refreshFolder(documentsPath);
-  }
-
-  openDocument("letter_draft.txt", draft);
+function lastAccessedLine() {
+  return isRevealed("Photographs") ? null : "Last accessed: Documents/untitled.txt";
 }
 
-function startReveal(instant) {
-  if (document.getElementById("reveal-layer")) return;
-  const layer = document.createElement("div");
-  layer.id = "reveal-layer";
-  if (instant) layer.classList.add("instant");
-  document.getElementById("desktop").prepend(layer);
-  requestAnimationFrame(() => requestAnimationFrame(() => layer.classList.add("on")));
-}
+function showNotice(lines, options = {}) {
+  const old = document.querySelector(".notice");
+  if (old) old.remove();
 
-function restoreFromTrash(item) {
-  folderAt(item.restoreTo).children[item.name] = item.node;
-  story.restored = true;
-  saveStory();
-  if (typeof refreshFolder === "function") refreshFolder(item.restoreTo);
-  startReveal(false);
-}
-
-let trashWindow = null;
-
-function openTrash() {
-  if (trashWindow && document.body.contains(trashWindow)) {
-    trashWindow.style.display = "flex";
-    trashWindow.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
-    return;
-  }
-
-  const win = createWindow({
-    title: "Wastebasket",
-    width: 520,
-    height: 340,
-    extraClass: "explorer",
-    icon: "trash",
-    content: `
-      <div class="menubar">
-        <span class="t-file"><u>F</u>ile</span><span><u>E</u>dit</span><span><u>V</u>iew</span><span><u>P</u>laces</span><span><u>H</u>elp</span>
-      </div>
-      <div class="file-area"></div>
-      <div class="statusbar"><span class="status-text"></span></div>
-    `
+  const box = document.createElement("div");
+  box.className = "notice";
+  lines.forEach((text, i) => {
+    const p = document.createElement("p");
+    if (i === 0) p.className = "notice-title";
+    p.textContent = text;
+    box.appendChild(p);
   });
-  trashWindow = win;
 
-  const area = win.querySelector(".file-area");
-  const status = win.querySelector(".status-text");
-  const fileMenu = win.querySelector(".t-file");
-  let selected = null;
-
-  function select(entry, item) {
-    area.querySelectorAll(".entry").forEach(x => x.classList.remove("selected"));
-    entry.classList.add("selected");
-    selected = item;
+  function hide() {
+    box.classList.remove("visible");
+    setTimeout(() => box.remove(), 700);
   }
 
-  function tryRestore() {
-    if (!selected) return;
-    if (selected.restoreTo && currentStage() >= 2) {
-      restoreFromTrash(selected);
-      render();
-    } else {
-      showDialog({ title: "Error", icon: "error", text: LOCK_MESSAGES.missing() });
-    }
-  }
-
-  function render() {
-    const items = TRASH.filter(item => !(item.restoreTo && story.restored));
-    area.innerHTML = "";
-    selected = null;
-
-    items.forEach(item => {
-      const entry = createEntry(item.name, item.node);
-
-      entry.addEventListener("click", (e) => {
-        e.stopPropagation();
-        select(entry, item);
-      });
-
-      entry.addEventListener("contextmenu", (e) => {
-        e.preventDefault();
-        select(entry, item);
-        openMenuAt(e.clientX, e.clientY, [{ label: "Restore", action: tryRestore }]);
-      });
-
-      entry.addEventListener("dblclick", () => {
-        showDialog({ title: "Error", icon: "error", text: LOCK_MESSAGES.missing() });
-      });
-
-      area.appendChild(entry);
+  if (options.onClick) {
+    box.classList.add("clickable");
+    box.addEventListener("click", () => {
+      options.onClick();
+      hide();
     });
-
-    status.textContent = items.length + (items.length === 1 ? " item" : " items") + ", Free space: " + FREE_SPACE;
   }
 
-  area.addEventListener("click", () => {
-    area.querySelectorAll(".entry").forEach(x => x.classList.remove("selected"));
-    selected = null;
-  });
-
-  fileMenu.addEventListener("click", () => {
-    openMenu(fileMenu, [
-      { label: "Restore", disabled: !selected, action: tryRestore },
-      { label: "Empty Wastebasket", disabled: true }
-    ]);
-  });
-
-  render();
+  document.body.appendChild(box);
+  requestAnimationFrame(() => requestAnimationFrame(() => box.classList.add("visible")));
+  setTimeout(hide, options.duration || 6000);
 }
+
+function desktopReady() {
+  setTimeout(() => {
+    showNotice([
+      "SESSION RESUMED.",
+      "Previous session was not terminated correctly.",
+      "Some records may be incomplete."
+    ], { duration: 7000 });
+  }, 1200);
+}
+
+document.addEventListener("polvere:windowclosed", (e) => {
+  const { title, extraClass } = e.detail;
+  if (extraClass.includes("doc") && title === "untitled.txt") {
+    revealEntry("Photographs");
+  }
+});
 
 const Story = {
-  open: openFileGate,
-  noteOpen: noteAppOpen,
-  locateFile: locateFile,
-  stage: currentStage,
+  desktopReady,
+  isRevealed,
+  reveal: revealEntry,
+  takeFresh,
+  sortRoot,
+  lastAccessed: lastAccessedLine,
+  notice: showNotice,
+  noteOpen() {},
+  revealAll() {
+    story.revealed = ROOT_ORDER.slice();
+    saveStory();
+    if (typeof refreshFolder === "function") refreshFolder([]);
+  },
   reset() {
     try { sessionStorage.removeItem(STORY_KEY); } catch (e) {}
     location.reload();
-  },
-  setCount(n) {
-    story.interactions = n;
-    saveStory();
-    tryTimedPopup();
   }
 };
-if (story.restored) {
-  applyRestored();
-  startReveal(true);
-}

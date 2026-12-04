@@ -34,7 +34,7 @@
 
   passwordInput.focus();
 passwordInput.title = "dust";
-passwordInput.setCustomValidity("Hint: dust");
+passwordInput.setCustomValidity("dust");
 
 passwordInput.addEventListener("input", () => {
   passwordInput.setCustomValidity("");
@@ -152,15 +152,15 @@ passwordInput.addEventListener("input", () => {
 
 
 
-continueButton.addEventListener("click", () => {
-  welcomeScreen.classList.add("is-hidden");
-  welcomeScreen.setAttribute("aria-hidden", "true");
+  continueButton.addEventListener("click", () => {
 
-  document.body.classList.add("desktop-active");
+    welcomeScreen.classList.add("is-hidden");
 
-  document.dispatchEvent(
-    new Event("polvere:desktop-ready")
-  );
-});
+    welcomeScreen.setAttribute("aria-hidden", "true");
 
+    document.body.classList.add("desktop-active");
+
+    Story.desktopReady();
+
+  });
 })();
