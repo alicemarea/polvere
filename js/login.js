@@ -2,7 +2,7 @@
 
 (() => {
 
-  const DEMO_PASSWORD = "polvere";
+  const PASSWORD = "dust";
 
   const loginScreen = document.getElementById("login-screen");
   const welcomeScreen = document.getElementById("welcome-screen");
@@ -27,15 +27,10 @@
 
   const continueButton =
     document.getElementById("continue-to-desktop");
-  const DEFAULT_USERNAME = "emma";
-  const PASSWORD_HINT = "Hint: the italian word for dust, in lowercase.";
+  const DEFAULT_USERNAME = "guest";
+
 
   usernameInput.value = DEFAULT_USERNAME;
-
-  const hint = document.createElement("div");
-  hint.className = "login-hint";
-  hint.textContent = PASSWORD_HINT;
-  loginError.insertAdjacentElement("beforebegin", hint);
 
   passwordInput.focus();
 
@@ -100,7 +95,7 @@
 
     }
 
-    if (password !== DEMO_PASSWORD) {
+    if (password !== PASSWORD) {
 
       loginError.textContent =
         "Authentication failed. Please try again.";
