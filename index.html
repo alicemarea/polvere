@@ -7,154 +7,75 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <div id="login-screen" class="startup-screen">
+   <div id="login-screen" class="boot-screen">
 
-    <div class="login-panel">
+    <div class="gdialog login-window">
+      <div class="titlebar"><span class="title-text">Login</span></div>
 
-      <div class="login-heading">
-  <div class="user-avatar">
-    <span></span>
-  </div>
+      <div class="window-content dialog-body">
 
-  <div>
-    <h1>POLVERE</h1>
-    <p>Please enter your password to unlock this session.</p>
-  </div>
-</div>
-
-      <form id="login-form">
-
-        <div class="login-field">
-          <label for="username">Username:</label>
-          <input
-            id="username"
-            type="text"
-            value="guest"
-            autocomplete="off"
-            required
-          >
+        <div class="login-head">
+          <span class="ico login-avatar" data-icon="avatar"></span>
+          <div>
+            <h1>POLVERE</h1>
+            <p>Please enter your password to unlock this session.</p>
+          </div>
         </div>
 
-        <div class="login-field">
-          <label for="password">Password:</label>
-          <input
-            id="password"
-            type="password"
-            autocomplete="off"
-            placeholder="Password"
-            required
-          >
-        </div>
+        <form id="login-form">
+          <div class="lfield">
+            <label for="username">Username:</label>
+            <input id="username" class="linput" type="text" value="emma" autocomplete="off" required>
+          </div>
 
-        <p id="login-error" class="login-error" role="status"></p>
+          <div class="lfield">
+            <label for="password">Password:</label>
+            <input id="password" class="linput" type="password" autocomplete="off" placeholder="Password" required>
+          </div>
 
-        <div class="login-actions">
-          <button type="submit" class="system-button primary">
-            Log In
-          </button>
+          <p id="login-error" class="login-msg" role="status"></p>
 
-          <button
-            type="button"
-            id="forgot-password"
-            class="text-button"
-          >
-            Forgot password?
-          </button>
-        </div>
-
-      </form>
-
-      
-    </div>
-
-  
-    <div
-      id="recovery-overlay"
-      class="recovery-overlay is-hidden"
-      aria-hidden="true"
-    >
-
-      <div class="recovery-dialog">
-
-        <div class="dialog-titlebar">
-          <span>Password Recovery</span>
-        </div>
-
-        <div class="recovery-content">
-          <p>
-            No password recovery information is available
-            for this account.
-          </p>
-
-          <p>
-            You may continue without entering a password.
-          </p>
-        </div>
-
-        <div class="dialog-actions">
-
-          <button
-            type="button"
-            id="back-to-login"
-            class="system-button"
-          >
-            Back
-          </button>
-
-          <button
-            type="button"
-            id="bypass-login"
-            class="system-button primary"
-          >
-            Continue anyway
-          </button>
-
-        </div>
+          <div class="login-buttons">
+            <button type="submit" class="gbutton default">Log In</button>
+            <button type="button" id="forgot-password" class="glink">Forgot password?</button>
+          </div>
+        </form>
 
       </div>
+    </div>
 
+    <div id="recovery-overlay" class="recovery-overlay is-hidden" aria-hidden="true">
+      <div class="gdialog">
+        <div class="titlebar"><span class="title-text">Password Recovery</span></div>
+        <div class="window-content dialog-body">
+          <div class="dialog-main">
+            <span class="ico dialog-icon" data-icon="dialog-info"></span>
+            <p class="dialog-text">No password recovery information is available for this account. You may continue without entering a password.</p>
+          </div>
+          <div class="dialog-buttons">
+            <button type="button" id="back-to-login" class="gbutton">Back</button>
+            <button type="button" id="bypass-login" class="gbutton default">Continue anyway</button>
+          </div>
+        </div>
+      </div>
     </div>
 
   </div>
 
-
-
-  
-<div id="welcome-screen" class="startup-screen is-hidden">
-
-  <div class="system-dialog">
-
-    <div class="dialog-titlebar">
-      <span>Message</span>
+  <div id="welcome-screen" class="boot-screen is-hidden">
+    <div class="gdialog">
+      <div class="titlebar"><span class="title-text">Message</span></div>
+      <div class="window-content dialog-body">
+        <div class="dialog-main">
+          <span class="ico dialog-icon" data-icon="dialog-info"></span>
+          <p class="dialog-text">I have been waiting years for you to log back in.</p>
+        </div>
+        <div class="dialog-buttons">
+          <button type="button" id="continue-to-desktop" class="gbutton default">OK</button>
+        </div>
+      </div>
     </div>
-
-    <div class="message-content">
-
-      <div class="message-icon">i</div>
-
-      <p>
-        I have been waiting years for you to log back in.
-      </p>
-
-    </div>
-
-    <div class="dialog-actions">
-
-      <button
-        type="button"
-        id="continue-to-desktop"
-        class="system-button primary"
-      >
-        OK
-      </button>
-
-    </div>
-
   </div>
-
-</div>
-
-
 
   <div id="top-panel">
     <div class="panel-btn" id="menu-apps">

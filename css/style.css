@@ -1448,3 +1448,71 @@ body.desktop-active #bottom-panel {
   line-height: 1.4;
   color: var(--text-dim);
 }
+.is-hidden { display: none !important; }
+
+.boot-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background:
+    linear-gradient(rgba(15, 12, 8, .35), rgba(15, 12, 8, .35)),
+    url("../assets/images/wallpaper.jpg") center / cover no-repeat,
+    #4d3e28;
+}
+.boot-screen .recovery-overlay { background: rgba(15, 12, 8, .4); }
+
+.login-window { width: 420px; }
+
+.login-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+.login-avatar { width: 48px; height: 48px; }
+.login-head h1 { margin: 0 0 4px; font-size: 16px; font-weight: bold; }
+.login-head p { margin: 0; font-size: 12px; line-height: 1.4; color: var(--text-dim); }
+
+.lfield { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.lfield label { flex: none; width: 72px; }
+.linput {
+  flex: 1;
+  min-width: 0;
+  height: 24px;
+  padding: 2px 6px;
+  font: inherit;
+  color: #000;
+  background: #fff;
+  border: 1px solid #888;
+  box-shadow: inset 1px 1px 0 #bdbdbd;
+  user-select: text;
+}
+.linput:focus { outline: 1px solid var(--select); outline-offset: -1px; }
+
+.login-hint { margin: 0 0 0 82px; font-size: 11px; line-height: 1.4; color: var(--text-dim); }
+.login-msg { min-height: 16px; margin: 4px 0 8px 82px; font-size: 12px; color: #a02a1c; }
+.login-buttons { display: flex; align-items: center; gap: 14px; margin-left: 82px; }
+
+.glink {
+  padding: 0;
+  font: inherit;
+  font-size: 12px;
+  color: #1d4fa0;
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  cursor: default;
+}
+.gbutton.default {
+  box-shadow: inset 1px 1px 0 #fff, inset -1px -1px 0 #bdbdbd, 0 0 0 1px #000;
+}
+
+@media (max-width: 480px) {
+  .login-window { width: 100%; }
+  .lfield label { width: 64px; }
+  .login-hint, .login-msg, .login-buttons { margin-left: 74px; }
+}

@@ -35,3 +35,6 @@ Object.assign(ICON_SVG, {
   "dialog-warning": `<svg viewBox="0 0 48 48"><path d="M24 5L45 41H3z" fill="#f2c230" stroke="#8a6a08" stroke-width="2" stroke-linejoin="round"/><rect x="22" y="17" width="4" height="13" fill="#3a2e05"/><circle cx="24" cy="35" r="2.4" fill="#3a2e05"/></svg>`,
   "dialog-question": `<svg viewBox="0 0 48 48"><defs><radialGradient id="q" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#8fbbec"/><stop offset="1" stop-color="#2a5ea8"/></radialGradient></defs><circle cx="24" cy="24" r="20" fill="url(#q)" stroke="#1c3f78" stroke-width="1.5"/><path d="M17 18c0-4 3-7 7-7s7 3 7 6c0 5-7 5-7 10" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/><circle cx="24" cy="36" r="2.8" fill="#fff"/></svg>`
 });
+Object.assign(ICON_SVG, {
+  avatar: `<svg viewBox="0 0 48 48"><rect x="2" y="2" width="44" height="44" fill="#d1c0ac" stroke="#7a654c"/><circle cx="24" cy="18" r="8" fill="#efdfcd" stroke="#7a654c"/><path d="M8 44c0-10 7-15 16-15s16 5 16 15z" fill="#efdfcd" stroke="#7a654c"/></svg>`
+});
