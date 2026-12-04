@@ -49,6 +49,7 @@ document.getElementById("desktop").addEventListener("mousedown", (e) => {
 
 function panelMenu(buttonId, items) {
   const button = document.getElementById(buttonId);
+  if (!button) return;
   button.addEventListener("click", () => {
     if (button.classList.contains("open")) {
       closeMenus();
