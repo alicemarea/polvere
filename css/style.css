@@ -1,15 +1,6 @@
 * { box-sizing: border-box; }
 
-@font-face {
-  font-family: "Vera UI";
-  src: url("../assets/fonts/DejaVuSans.ttf") format("truetype");
-  font-weight: normal;
-}
-@font-face {
-  font-family: "Vera UI";
-  src: url("../assets/fonts/DejaVuSans-Bold.ttf") format("truetype");
-  font-weight: bold;
-}
+
 
 :root {
   --font: "Vera UI", "DejaVu Sans", "Bitstream Vera Sans", Verdana, Tahoma, sans-serif;
@@ -1611,3 +1602,34 @@ body.desktop-active #bottom-panel {
   outline-offset: -1px;
   border-radius: 2px;
 }
+.entry.masked .ico { opacity: .4; filter: grayscale(1); }
+.entry.masked .entry-label { color: #7a7a7a; }
+
+.entry.fresh { animation: unmask 2.4s ease both; }
+@keyframes unmask {
+  from { opacity: .15; }
+  to { opacity: 1; }
+}
+
+.notice {
+  position: fixed;
+  right: 10px;
+  bottom: 34px;
+  z-index: 95000;
+  width: 270px;
+  padding: 8px 10px 9px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #000;
+  background: #ffffe1;
+  border: 1px solid #000;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, .25);
+  opacity: 0;
+  transition: opacity .6s ease;
+  pointer-events: none;
+}
+.notice.visible { opacity: 1; }
+.notice.clickable { pointer-events: auto; cursor: default; }
+.notice p { margin: 0 0 6px; }
+.notice p:last-child { margin: 0; }
+.notice .notice-title { font-weight: bold; }

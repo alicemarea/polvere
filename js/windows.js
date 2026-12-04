@@ -47,6 +47,7 @@ function createWindow({ title, content = "", width = 480, height = 320, extraCla
     win.querySelectorAll("video, audio").forEach(m => m.pause());
     win.remove();
     taskBtn.remove();
+    document.dispatchEvent(new CustomEvent("polvere:windowclosed", { detail: { title, extraClass } }));
   }
 
   function toggleMaximize() {
