@@ -1,4 +1,4 @@
-const ROOT_NAME = "User";
+const ROOT_NAME = "user";
 const FREE_SPACE = "4.8 GB";
 const openFolders = {};
 
@@ -51,6 +51,7 @@ function createEntry(name, node) {
 function openFile(folderPath, name, node) {
   if (node.type === "image") {
     openImageViewer(folderPath, name);
+    Story.imageOpened(folderPath, name, lastCreatedWindow);
     return;
   }
   if (node.type === "message") {
@@ -137,12 +138,13 @@ function openFolder(path) {
 
     names.forEach(childName => {
       const child = node.children[childName];
-      const masked = path.length === 0 && !Story.isRevealed(childName);
-      const entry = createEntry(masked ? "???" : childName, child);
+      const masked = Story.isMasked(path, childName);
+      const shown = masked ? Object.assign({}, child, { src: undefined }) : child;
+      const entry = createEntry(masked ? "???" : childName, shown);
 
       if (masked) {
         entry.classList.add("masked");
-      } else if (path.length === 0 && Story.takeFresh(childName)) {
+      } else if (Story.takeFresh(path, childName)) {
         entry.classList.add("fresh");
       }
 
@@ -154,7 +156,7 @@ function openFolder(path) {
 
       entry.addEventListener("dblclick", () => {
         if (masked) {
-          flashStatus("Some records may be incomplete.");
+          flashStatus(Story.copy.incomplete);
           return;
         }
         if (child.type === "folder") {
@@ -193,6 +195,7 @@ function openFolder(path) {
 
   win.refresh = render;
   render();
+  Story.folderOpened(path);
   return win;
 }
 

@@ -1,3 +1,4 @@
+let lastCreatedWindow = null;
 let topZ = 10;
 let windowCount = 0;
 
@@ -82,6 +83,8 @@ function createWindow({ title, content = "", width = 480, height = 320, extraCla
   document.getElementById("desktop").appendChild(win);
   focusWindow();
   win.taskBtn = taskBtn;
+  win.closeWindow = closeWindow;
+  lastCreatedWindow = win;
   return win;
 }
 

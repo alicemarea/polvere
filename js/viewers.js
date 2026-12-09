@@ -19,7 +19,7 @@ const imageViewerShell = `
 
 function openImageViewer(folderPath, name) {
   const folder = getNode(folderPath);
-    const images = Object.keys(folder.children).filter(n => folder.children[n].type === "image" && !folder.children[n].locked);
+  const images = Object.keys(folder.children).filter(n => folder.children[n].type === "image" && !folder.children[n].locked && !Story.isMasked(folderPath, n));
   let index = images.indexOf(name);
   let zoom = 1;
 

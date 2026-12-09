@@ -1,14 +1,14 @@
 const FS = {
   type: "folder",
   children: {
-    "Photographs": {
+        "Photographs": {
       type: "folder",
       children: {
-        "IMG_0412.JPG": { type: "image", src: "assets/images/photos/20160503_194407.jpg" },
-        "IMG_0413.JPG": { type: "image", src: "assets/images/photos/20160503_194359.jpg" },
-        "DSCF0087.JPG": { type: "image", src: "assets/images/photos/20160503_194407.jpg" },
-        "DSCF0102.JPG": { type: "image", src: "assets/images/photos/20160503_194359.jpg" },
-        "DSCF0099.JPG": { type: "image", locked: "denied" }
+        "IMG_0411.JPG": { type: "image", src: "assets/images/photos/unreadable.jpg" },
+        "_AA__FADE.png": { type: "image", src: "assets/images/photos/aa_fade.jpg" },
+        "howitwas.png": { type: "image", src: "assets/images/photos/howitwas.jpg" },
+        "toneverforget.png": { type: "image", src: "assets/images/photos/toneverforget.jpg" },
+        "whowasthat.jpg": { type: "image", src: "assets/images/photos/whowasthat.jpg" }
       }
     },
     "Videos": {
@@ -56,7 +56,7 @@ const FS = {
   children: {
     "untitled.txt": {
       type: "text",
-      text: "the september wind blows and the earth rises, dust in my hair.\na summer that takes everything away and leaves us with nothing, without any certainty.\ni keep starting this and not finishing it."
+      text: "the september wind blows and the earth rises, dust in my hair.\na summer that takes everything away and leaves us with nothing, without any certainty.\nI keep starting this and not finishing it."
     }
   }
 },
