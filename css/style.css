@@ -1655,3 +1655,111 @@ body.desktop-active #bottom-panel {
 
 .gbutton:disabled { color: #8a8a8a; }
 .window.popup .v-canvas { background: #1d1b19; }
+.dialog-text { white-space: pre-line; }
+.dialog-text.typing { min-height: 4.5em; }
+.dialog-text.typing::after {
+  content: "";
+  display: inline-block;
+  width: 1px;
+  height: 1.1em;
+  margin-left: 1px;
+  vertical-align: text-bottom;
+  background: #000;
+  animation: caret 1s steps(1) infinite;
+}
+@keyframes caret { 50% { opacity: 0; } }
+
+.gbutton:disabled { color: #8a8a8a; }
+.window.popup .v-canvas { background: #1d1b19; }
+.window-content { position: relative; }
+
+#tint-layer {
+  position: absolute;
+  inset: 0;
+  background: rgba(170, 110, 50, .12);
+  opacity: 0;
+  transition: opacity 8s ease;
+  pointer-events: none;
+}
+#tint-layer.on { opacity: 1; }
+#tint-layer.instant { transition: none; }
+
+.glitch {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, .5) 0 3px, rgba(0, 0, 0, 0) 3px 9px),
+    linear-gradient(90deg, rgba(190, 120, 60, .3), rgba(60, 40, 20, .3));
+  animation: glitch-flicker .7s steps(7) both;
+}
+.glitch.screen { z-index: 91000; }
+@keyframes glitch-flicker {
+  0%   { opacity: 0; transform: translateX(0); }
+  15%  { opacity: 1; transform: translateX(-6px); }
+  30%  { opacity: .2; transform: translateX(4px); }
+  45%  { opacity: 1; transform: translateX(-3px); }
+  70%  { opacity: .5; transform: translateX(8px); }
+  100% { opacity: 0; transform: translateX(0); }
+}
+.window.video .window-content,
+.window.doc .window-content {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+}
+
+.video-screen {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  background: #000;
+}
+.video-el {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #000;
+}
+.video-error {
+  margin: auto;
+  padding: 20px;
+  text-align: center;
+  color: #ddd;
+}
+.video-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  background: var(--bar);
+  border-top: 1px solid var(--line);
+}
+.vc-play {
+  width: 32px;
+  padding: 2px 0;
+  font: inherit;
+  background: linear-gradient(#f4f3ef, #cfccc4);
+  border: 1px solid var(--frame-dark);
+  border-radius: 3px;
+  cursor: default;
+}
+.vc-play:disabled { color: var(--text-dim); }
+.vc-seek { flex: 1; accent-color: var(--select); }
+.vc-time { min-width: 80px; text-align: center; font-size: 11px; }
+.vc-vol { display: none; }
+
+.doc-text {
+  flex: 1;
+  margin: 0;
+  padding: 8px 10px;
+  overflow: auto;
+  background: #fff;
+  font-family: "DejaVu Sans Mono", "Bitstream Vera Sans Mono", Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.4;
+  white-space: pre-wrap;
+  user-select: text;
+}

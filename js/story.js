@@ -1,27 +1,25 @@
-const STORY_KEY = "polvere-story-v2";
+const STORY_KEY = "polvere-story-v3";
 const ROOT_ORDER = ["Documents", "Photographs", "Videos", "Messages", "????", "backup.zip"];
 const AUTO_CLOSE_SECOND = 0;
+const GARBLE_CHARS = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#$%^&*@!?~";
 
 const PHOTO_NAMES = Object.keys(FS.children.Photographs.children).filter(n => {
   const node = FS.children.Photographs.children[n];
   return node.type === "image" && !node.locked;
 });
-const STORY_PHOTOS = { first: PHOTO_NAMES[0], second: PHOTO_NAMES[1] };
-const GATED = ["Photographs", "Videos", "Messages", "????", "backup.zip", "Photographs/" + STORY_PHOTOS.second];
+const STORY_PHOTOS = { first: PHOTO_NAMES[0], second: PHOTO_NAMES[1], third: PHOTO_NAMES[2] };
+const EXTRA_PHOTOS = PHOTO_NAMES.slice(3);
 
-const COPY = {
-  resumed: [
-    "SESSION RESUMED.",
-    "Previous session was not terminated correctly.",
-    "Some records may be incomplete."
-  ],
-  messageTitle: "Hi",
-  photosIntro: "I kept these pictures for you. Start with the first one.",
-  afterPhotos: "That is all I could save of them. Go back to the words you read at the start.",
-  imageRestored: ["IMAGE PREVIEW RESTORED.", "Original timestamp unavailable."],
-  reconnected: ["RECORDS RECONNECTED.", "Visual references found: 02."],
-  incomplete: "Some records may be incomplete."
+const GATED = {
+  "Photographs": "masked",
+  "Videos": "masked",
+  "Messages": "masked",
+  "????": "masked",
+  "backup.zip": "masked"
 };
+GATED["Photographs/" + STORY_PHOTOS.second] = "masked";
+if (STORY_PHOTOS.third) GATED["Photographs/" + STORY_PHOTOS.third] = "hidden";
+EXTRA_PHOTOS.forEach(n => { GATED["Photographs/" + n] = "hidden"; });
 
 function defaultStory() {
   return { revealed: ["Documents"], flags: {} };
@@ -49,9 +47,14 @@ function keyOf(path, name) {
   return path.concat(name).join("/");
 }
 
-function isMasked(path, name) {
+function visibility(path, name) {
   const key = keyOf(path, name);
-  return GATED.includes(key) && !story.revealed.includes(key);
+  if (story.revealed.includes(key)) return "visible";
+  return GATED[key] || "visible";
+}
+
+function isMasked(path, name) {
+  return visibility(path, name) !== "visible";
 }
 
 function revealEntry(path, name) {
@@ -80,6 +83,10 @@ function sortRoot(names) {
 
 function lastAccessedLine() {
   return story.revealed.includes("Photographs") ? null : "Last accessed: Documents/untitled.txt";
+}
+
+function garble(text) {
+  return text.replace(/[^\s]/g, () => GARBLE_CHARS[Math.floor(Math.random() * GARBLE_CHARS.length)]);
 }
 
 function showNotice(lines, options = {}) {
@@ -147,6 +154,13 @@ function showMessage(text, onClose) {
   paintIcons(box);
 }
 
+function glitchScreen() {
+  const layer = document.createElement("div");
+  layer.className = "glitch screen";
+  document.getElementById("desktop").appendChild(layer);
+  setTimeout(() => layer.remove(), 900);
+}
+
 function addTint(instant) {
   if (document.getElementById("tint-layer")) return;
   const layer = document.createElement("div");
@@ -188,11 +202,39 @@ function imageOpened(path, name, win) {
   }
 }
 
+function trapOpen(name) {
+  story.flags.trapped = true;
+  saveStory();
+  glitchScreen();
+  setTimeout(() => openVideoPlayer(name, { blank: true }), 650);
+}
+
+function beforeOpen(path, name, node) {
+  const here = path.join("/");
+
+  if (here === "Documents" && name === "untitled.txt") {
+    if (!story.flags.photo2Done) {
+      return Object.assign({}, node, { text: garble(node.text) });
+    }
+    return node;
+  }
+
+  if (here === "Photographs" && STORY_PHOTOS.third && name === STORY_PHOTOS.third) {
+    if (!story.flags.trapped) {
+      trapOpen(name);
+      return null;
+    }
+    if (!story.flags.blackDone) return null;
+  }
+
+  return node;
+}
+
 function sequenceB() {
   story.flags.docB = true;
   saveStory();
   addTint(false);
-  setTimeout(() => showNotice(COPY.reconnected), 1200);
+  setTimeout(() => showNotice(COPY.reconnected, { duration: 4000 }), 1200);
 }
 
 document.addEventListener("polvere:windowclosed", (e) => {
@@ -204,6 +246,16 @@ document.addEventListener("polvere:windowclosed", (e) => {
     } else if (story.flags.photo2Done && !story.flags.docB) {
       sequenceB();
     }
+    return;
+  }
+
+  if (extraClass.includes("video") && title === STORY_PHOTOS.third &&
+      story.flags.trapped && !story.flags.blackDone) {
+    story.flags.blackDone = true;
+    saveStory();
+    EXTRA_PHOTOS.forEach((n, i) => {
+      setTimeout(() => revealEntry(["Photographs"], n), 1000 + i * 700);
+    });
     return;
   }
 
@@ -224,6 +276,7 @@ document.addEventListener("polvere:windowclosed", (e) => {
 
 const Story = {
   desktopReady,
+  visibility,
   isMasked,
   reveal: revealEntry,
   takeFresh,
@@ -231,15 +284,20 @@ const Story = {
   lastAccessed: lastAccessedLine,
   folderOpened,
   imageOpened,
+  beforeOpen,
   copy: COPY,
   notice: showNotice,
   message: showMessage,
   noteOpen() {},
+  flag(name, value = true) {
+    story.flags[name] = value;
+    saveStory();
+  },
   state() {
     return JSON.parse(JSON.stringify(story));
   },
   revealAll() {
-    story.revealed = GATED.slice();
+    story.revealed = Object.keys(GATED);
     saveStory();
     if (typeof refreshFolder === "function") {
       refreshFolder([]);

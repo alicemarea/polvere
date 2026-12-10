@@ -2,37 +2,22 @@ const PHOTO_DIR = "assets/images/photos/";
 
 const INTRUSIONS = [
   {
-    id: "flower",
-    requires: "docB",
-    delay: [10000, 16000],
-    photo: { src: PHOTO_DIR + "flower.jpg", title: "IMG_0431.JPG" },
-    messageTitle: "untitled.txt",
-    typed: [
-      { t: "the flower is still in my hand. " },
-      { w: 700 },
-      { t: "the summer is still" },
-      { w: 900 },
-      { e: 19 },
-      { w: 600 },
-      { t: "i don't remember what i wanted to say." }
-    ],
-    closePhoto: false
-  },
-  {
     id: "porch",
-    requires: "seen_flower",
-    delay: [35000, 55000],
+    requires: "docB",
+    delay: [6000, 8000],
     photo: { src: PHOTO_DIR + "house_porch.jpg", title: "DSC00214.JPG" },
-    text: "oops... it seems like you ended up in the wrong place.",
-    closePhoto: true
+    text: COPY.porch,
+    closePhoto: true,
+    after: () => setTimeout(() => revealEntry(["Photographs"], STORY_PHOTOS.third), 1000)
   },
   {
-    id: "hill",
-    requires: "seen_porch",
-    delay: [50000, 80000],
-    photo: { src: PHOTO_DIR + "house_hill.jpg", title: "DSC00215.JPG" },
-    text: "this is not what i was looking for.",
-    closePhoto: true
+    id: "flower",
+    requires: "blackDone",
+    delay: [4000, 6000],
+    photo: { src: PHOTO_DIR + "flower.jpg", title: "IMG_0431.JPG" },
+    messageTitle: COPY.flowerTitle,
+    typed: COPY.flowerTyped,
+    closePhoto: false
   }
 ];
 
@@ -93,6 +78,7 @@ function sayTyped(steps, title, onClose) {
 
   let buffer = "";
   let index = 0;
+  let lastTyped = 0;
 
   function next() {
     if (!document.body.contains(textEl)) return;
@@ -112,18 +98,21 @@ function sayTyped(steps, title, onClose) {
         textEl.textContent = buffer;
         if (i >= step.t.length) {
           clearInterval(timer);
+          lastTyped = step.t.length;
           next();
         }
       }, 55);
     } else if (step.e) {
-      let n = step.e;
+      let n = step.e === "last" ? lastTyped : step.e;
       const timer = setInterval(() => {
-        buffer = buffer.slice(0, -1);
-        textEl.textContent = buffer;
-        if (--n <= 0) {
+        if (n <= 0) {
           clearInterval(timer);
           next();
+          return;
         }
+        buffer = buffer.slice(0, -1);
+        textEl.textContent = buffer;
+        n--;
       }, 35);
     }
   }
@@ -141,6 +130,7 @@ function runIntrusion(item) {
         if (item.closePhoto && win && win.closeWindow) {
           setTimeout(() => win.closeWindow(), 600);
         }
+        if (item.after) item.after();
       };
       if (item.typed) {
         sayTyped(item.typed, item.messageTitle, after);
@@ -154,9 +144,9 @@ function runIntrusion(item) {
 const intrusionTimers = {};
 
 function tryIntrusion(item) {
-  const busy = document.querySelector(".dialog-layer");
+  const busy = document.querySelector(".dialog-layer, .notice");
   if (!document.body.classList.contains("desktop-active") || busy) {
-    intrusionTimers[item.id] = setTimeout(() => tryIntrusion(item), 3000);
+    intrusionTimers[item.id] = setTimeout(() => tryIntrusion(item), 2000);
     return;
   }
   intrusionTimers[item.id] = null;

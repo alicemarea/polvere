@@ -5,10 +5,10 @@ const FS = {
       type: "folder",
       children: {
         "IMG_0411.JPG": { type: "image", src: "assets/images/photos/unreadable.jpg" },
-        "_AA__FADE.png": { type: "image", src: "assets/images/photos/aa_fade.jpg" },
+        "_where.png": { type: "image", src: "assets/images/photos/aa_fade.jpg" },
         "howitwas.png": { type: "image", src: "assets/images/photos/howitwas.jpg" },
         "toneverforget.png": { type: "image", src: "assets/images/photos/toneverforget.jpg" },
-        "whowasthat.jpg": { type: "image", src: "assets/images/photos/whowasthat.jpg" }
+        "w78gvcg5.jpg": { type: "image", src: "assets/images/photos/whowasthat.jpg" }
       }
     },
     "Videos": {
